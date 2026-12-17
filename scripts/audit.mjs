@@ -56,6 +56,11 @@ for (let route of routePaths) {
 }
 for (let link of links) {
   if (link.startsWith("/assets/")) continue;
+  if (link.startsWith("/product-sheets/")) {
+    const sheet = fs.readFileSync("dist" + link);
+    assert.equal(sheet.subarray(0, 5).toString(), "%PDF-", link);
+    continue;
+  }
   assert.ok(routePaths.includes(link), `Unresolved internal link: ${link}`);
 }
 for (let asset of assets)

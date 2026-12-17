@@ -19,6 +19,7 @@ import {
   Check,
   SlidersHorizontal,
   Mail,
+  Download,
 } from "lucide-react";
 import data from "./data.json";
 import BranchMap from "./BranchMap.jsx";
@@ -1038,7 +1039,9 @@ function BranchDetails({ b }) {
         >
           Get directions <ArrowUpRight size={17} />
         </a>
-        <Button to="/quote">Request a quote</Button>
+        <Button to={`/quote?branch=${encodeURIComponent(b.name)}`}>
+          Request a quote
+        </Button>
       </div>
     </div>
   );
@@ -1135,6 +1138,22 @@ function CTA() {
     </section>
   );
 }
+function AnniversaryBanner() {
+  return (
+    <section className="anniversary-banner" aria-labelledby="anniversary-banner-title">
+      <div className="anniversary-year" aria-hidden="true">70</div>
+      <div className="anniversary-copy">
+        <Eyebrow>1957–2027</Eyebrow>
+        <h2 id="anniversary-banner-title">Zimtile at 70</h2>
+        <p>Seven decades of making concrete materials in Zimbabwe.</p>
+        <a className="text-link" href="/about#zimtile-at-70">
+          Explore our history <ArrowUpRight size={18} />
+        </a>
+      </div>
+    </section>
+  );
+}
+
 function Home() {
   const { go } = useContext(Ctx);
   return (
@@ -1169,6 +1188,7 @@ function Home() {
         </div>
       </section>
       <Heritage />
+      <AnniversaryBanner />
       <BranchSection />
       <section className="section">
         <SectionHead
@@ -1586,6 +1606,21 @@ function ProductDetail({ p, quick = false }) {
                 catalogue. Speak to a branch to confirm suitability, quantities,
                 colour and lead times for your application.
               </p>
+              <div className="product-resources">
+                <a className="text-link" href={`/product-sheets/${p.slug}.pdf`} download>
+                  Download product sheet <Download size={16} />
+                </a>
+                <a
+                  className="text-link"
+                  href={`https://wa.me/263785744281?text=${encodeURIComponent(
+                    `Hello Zimtile, I would like to enquire about ${pretty(p.name)}${p.sku ? ` (${p.sku})` : ""}.`,
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Ask about this product on WhatsApp <ArrowUpRight size={16} />
+                </a>
+              </div>
               {p.categories.map((cat) => (
                 <Link
                   key={cat.id}
@@ -1710,6 +1745,17 @@ function About() {
         />
         <span>ROOFING · PAVING · BUILDING</span>
       </div>
+      <section className="section anniversary-story" id="zimtile-at-70" aria-labelledby="anniversary-story-title">
+        <div>
+          <Eyebrow>1957–2027</Eyebrow>
+          <h2 id="anniversary-story-title">Zimtile at 70</h2>
+        </div>
+        <ol>
+          <li><strong>1957</strong><p>Zimtile is founded in Zimbabwe.</p></li>
+          <li><strong>Today</strong><p>Zimtile manufactures roof tiles, pavers and masonry in Zimbabwe and serves customers across the region.</p></li>
+          <li><strong>2027</strong><p>Zimtile marks 70 years since its founding.</p></li>
+        </ol>
+      </section>
       <section className="section about-story">
         <div>
           <Eyebrow>Our foundation</Eyebrow>
@@ -2054,12 +2100,16 @@ function Quote() {
             required units with your branch.
           </p>
         </div>
-        <EnquiryForm quoteMode />
+        <EnquiryForm
+          key={c.preferredBranch}
+          quoteMode
+          preferredBranch={c.preferredBranch}
+        />
       </section>
     </>
   );
 }
-function EnquiryForm({ quoteMode = false }) {
+function EnquiryForm({ quoteMode = false, preferredBranch = "" }) {
   const c = useContext(Ctx),
     [channel, setChannel] = useState("whatsapp"),
     [prepared, setPrepared] = useState(null);
@@ -2148,7 +2198,7 @@ function EnquiryForm({ quoteMode = false }) {
           ))}
           <label>
             Preferred branch
-            <select name="Preferred branch">
+            <select name="Preferred branch" defaultValue={preferredBranch || "Please advise"}>
               <option value="Please advise">Please advise</option>
               {branches.map((b) => (
                 <option key={b.name}>{b.name}</option>
@@ -2157,7 +2207,7 @@ function EnquiryForm({ quoteMode = false }) {
           </label>
           <label>
             Project type
-            <select name="Project type">
+            <select name="Project type" defaultValue={quoteMode ? "Request quote" : "General enquiry"}>
               {[
                 "General enquiry",
                 "Product availability",
@@ -2558,8 +2608,16 @@ function Page({ path }) {
     </>
   );
 }
+function getQuoteBranch(url) {
+  const name = url.searchParams.get("branch");
+  return url.pathname === "/quote" && branches.some((branch) => branch.name === name)
+    ? name
+    : "";
+}
+
 export default function App({ initialPath = "/" }) {
   const [path, setPath] = useState(initialPath.replace(/\/$/, "") || "/"),
+    [preferredBranch, setPreferredBranch] = useState(""),
     [quote, setQuote] = useState([]),
     [search, setSearch] = useState(false),
     [quick, setQuick] = useState(null),
@@ -2581,10 +2639,13 @@ export default function App({ initialPath = "/" }) {
     } catch {}
     loaded.current = true;
     const pop = () => {
-      setPath(location.pathname.replace(/\/$/, "") || "/");
+      const url = new URL(location.href);
+      setPath(url.pathname.replace(/\/$/, "") || "/");
+      setPreferredBranch(getQuoteBranch(url));
       setQuick(null);
       setSearch(false);
     };
+    pop();
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
   }, []);
@@ -2596,12 +2657,14 @@ export default function App({ initialPath = "/" }) {
     }
   }, [quote]);
   function go(to) {
-    if (path === to) {
+    const url = new URL(to, location.origin);
+    if (location.pathname + location.search === url.pathname + url.search) {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     history.pushState({}, "", to);
-    setPath(to);
+    setPath(url.pathname);
+    setPreferredBranch(getQuoteBranch(url));
     setSearch(false);
     setQuick(null);
     window.scrollTo({ top: 0 });
@@ -2688,7 +2751,7 @@ export default function App({ initialPath = "/" }) {
   }, [path]);
   return (
     <Ctx.Provider
-      value={{ path, go, quote, add, qty, remove, setSearch, setQuick }}
+      value={{ path, go, quote, add, qty, remove, setSearch, setQuick, preferredBranch }}
     >
       <a className="skip" href="#main">
         Skip to content

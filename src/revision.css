@@ -705,3 +705,93 @@
     transform: none;
   }
 }
+
+.anniversary-banner {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 5rem);
+  padding: clamp(2rem, 5vw, 5rem) clamp(1.25rem, 8vw, 8rem);
+  background: #b80010;
+  color: #fff5ef;
+}
+
+.anniversary-year {
+  justify-self: end;
+  font-size: clamp(6rem, 19vw, 19rem);
+  font-weight: 800;
+  line-height: .8;
+  letter-spacing: -.12em;
+  padding-inline-end: .11em;
+}
+
+.anniversary-copy {
+  border-inline-start: 1px solid #f4a79e;
+  padding-inline-start: clamp(1.25rem, 4vw, 4rem);
+}
+
+.anniversary-copy .eyebrow,
+.anniversary-copy .text-link {
+  color: inherit;
+}
+
+.anniversary-copy h2,
+.anniversary-story h2 {
+  font-size: clamp(2.2rem, 5vw, 5rem);
+  line-height: .98;
+  margin: .55rem 0 1rem;
+}
+
+.anniversary-copy p {
+  margin: 0 0 1rem;
+}
+
+.anniversary-story {
+  scroll-margin-top: 7rem;
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  gap: clamp(1rem, 5vw, 5rem);
+}
+
+.anniversary-story ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid #c7c4bc;
+}
+
+.anniversary-story li {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: .6rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid #c7c4bc;
+}
+
+.anniversary-story li p {
+  margin: 0;
+}
+
+.product-resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+  margin: 1.3rem 0;
+}
+
+@media (max-width: 640px) {
+  .anniversary-banner {
+    grid-template-columns: 1fr;
+    gap: 1.3rem;
+    padding-block: 2rem 2.6rem;
+  }
+
+  .anniversary-year {
+    justify-self: start;
+    font-size: clamp(6.5rem, 33vw, 12rem);
+  }
+
+  .anniversary-story {
+    grid-template-columns: 1fr;
+  }
+}

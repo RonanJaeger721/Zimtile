@@ -6,3 +6,4 @@ build-server/
 
 .vercel
 .env*
+/public/product-sheets/
